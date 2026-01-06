@@ -1,0 +1,192 @@
+import React, { useState } from 'react';
+import { Printer } from 'lucide-react';
+
+export default function ReciboPagos() {
+  const [recibo, setRecibo] = useState({
+    fecha: new Date().toISOString().split('T')[0],
+    convenio: '',
+    valor: '',
+    idPago: '',
+    estado: 'Pagado'
+  });
+
+  const formatearMoneda = (valor) => {
+    return new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0
+    }).format(valor);
+  };
+
+  const imprimir = () => {
+    window.print();
+  };
+
+  const limpiarFormulario = () => {
+    setRecibo({
+      fecha: new Date().toISOString().split('T')[0],
+      convenio: '',
+      valor: '',
+      idPago: '',
+      estado: 'Pagado'
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-4">
+      {/* Formulario - Se oculta al imprimir */}
+      <div className="print:hidden max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6 mb-6">
+        <h1 className="text-2xl font-bold text-gray-800 mb-6">Generar Recibo de Pago</h1>
+        
+        <div className="space-y-4 mb-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Fecha
+            </label>
+            <input
+              type="date"
+              value={recibo.fecha}
+              onChange={(e) => setRecibo({ ...recibo, fecha: e.target.value })}
+              className="w-full px-4 py-3 text-lg border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Convenio
+            </label>
+            <input
+              type="text"
+              value={recibo.convenio}
+              onChange={(e) => setRecibo({ ...recibo, convenio: e.target.value })}
+              className="w-full px-4 py-3 text-lg border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Ej: Empresa de Energía"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Valor
+            </label>
+            <input
+              type="number"
+              value={recibo.valor}
+              onChange={(e) => setRecibo({ ...recibo, valor: e.target.value })}
+              className="w-full px-4 py-3 text-lg border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="50000"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              ID Pago
+            </label>
+            <input
+              type="text"
+              value={recibo.idPago}
+              onChange={(e) => setRecibo({ ...recibo, idPago: e.target.value })}
+              className="w-full px-4 py-3 text-lg border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Ej: 123456789"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Estado
+            </label>
+            <select
+              value={recibo.estado}
+              onChange={(e) => setRecibo({ ...recibo, estado: e.target.value })}
+              className="w-full px-4 py-3 text-lg border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="Pagado">Pagado</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Procesando">Procesando</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={imprimir}
+            className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium text-lg"
+          >
+            <Printer size={24} />
+            Imprimir Recibo
+          </button>
+          <button
+            onClick={limpiarFormulario}
+            className="px-6 py-4 bg-gray-600 text-white rounded-md hover:bg-gray-700 font-medium text-lg"
+          >
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      {/* Recibo para imprimir */}
+      <div className="hidden print:block max-w-3xl mx-auto bg-white p-8">
+        <style>{`
+          @media print {
+            @page {
+              size: letter;
+              margin: 0.5cm;
+            }
+            body {
+              print-color-adjust: exact;
+              -webkit-print-color-adjust: exact;
+            }
+          }
+        `}</style>
+        
+        <div className="border-4 border-black p-8">
+          <div className="text-center border-b-4 border-black pb-6 mb-8">
+            <h1 className="text-4xl font-bold mb-3">RECIBO DE PAGO</h1>
+            <p className="text-xl">Comprobante de Transacción</p>
+          </div>
+
+          <div className="space-y-6 mb-8">
+            <div className="flex justify-between items-center border-b-2 border-gray-300 pb-4">
+              <span className="text-lg font-semibold">Fecha:</span>
+              <span className="text-xl">{recibo.fecha || '_________________'}</span>
+            </div>
+
+            <div className="flex justify-between items-center border-b-2 border-gray-300 pb-4">
+              <span className="text-lg font-semibold">Convenio:</span>
+              <span className="text-xl">{recibo.convenio || '_________________'}</span>
+            </div>
+
+            <div className="flex justify-between items-center border-b-2 border-gray-300 pb-4">
+              <span className="text-lg font-semibold">ID Pago:</span>
+              <span className="text-xl">{recibo.idPago || '_________________'}</span>
+            </div>
+
+            <div className="flex justify-between items-center border-b-2 border-gray-300 pb-4">
+              <span className="text-lg font-semibold">Estado:</span>
+              <span className="text-xl font-bold">{recibo.estado}</span>
+            </div>
+
+            <div className="flex justify-between items-center bg-gray-100 p-6 border-4 border-black mt-8">
+              <span className="text-2xl font-bold">VALOR TOTAL:</span>
+              <span className="text-3xl font-bold">
+                {recibo.valor ? formatearMoneda(parseFloat(recibo.valor)) : '$_________'}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-16 pt-8 border-t-2 border-black">
+            <div className="text-center">
+              <div className="border-t-2 border-black pt-3 mt-16 mx-auto" style={{width: '300px'}}>
+                <p className="font-bold text-lg">Firma Autorizada</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 text-center text-sm text-gray-600">
+            <p>Este recibo certifica el pago del servicio descrito anteriormente</p>
+            <p className="mt-2">Conserve este documento como comprobante de pago</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
